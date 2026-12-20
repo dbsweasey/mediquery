@@ -7,9 +7,15 @@ import { ResearchStep } from '@/components/ResearchStep';
 import { Report } from '@/components/Report';
 import type { ResearchUIMessage } from '@/agent/research-agent';
 
+const exampleQuestions = [
+  'Do statins reduce the risk of dementia?',
+  'Does vitamin D help prevent falls in older adults?',
+  'Is intermittent fasting effective for weight loss?',
+];
+
 export default function Home() {
   const [input, setInput] = useState('');
-  const { messages, sendMessage, status, stop } = useChat<ResearchUIMessage>({
+  const { messages, sendMessage, status, stop, error, regenerate } = useChat<ResearchUIMessage>({
     transport: new DefaultChatTransport({ api: '/api/research' }),
   });
 
@@ -18,7 +24,23 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-6">
       <h1 className="text-2xl font-semibold">Med-Bot</h1>
-
+      {messages.length === 0 && (
+        <div className="flex flex-col items-start gap-2">
+          <p className="text-zinc-5000">
+            Ask a medical question and I'll search published research for an answer. Try one of these:
+          </p>
+          {exampleQuestions.map((question) => (
+            <button
+              key={question}
+              type="button"
+              onClick={() => sendMessage({ text: question })}
+              className="rounded border border-zinc-300 px-3 py-2 text-left dark:border-zinc-700"
+            >
+              {question}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="flex flex-col gap-4">
         {messages.map((message) => (
           <div key={message.id}>
@@ -45,7 +67,16 @@ export default function Home() {
       </div>
 
       {isBusy && <p className="animate-pulse text-sm text-zinc-500">Researching...</p>}
-
+      {error && (
+        <div role="alert" className="rounded border border-red-300 p-3 text-sm text-red-700 dark:border-red-800 dark:text-red-300">
+          Something went wrong.{' '}
+          <button type="button" onClick={() => regenerate()}
+          className="underline">
+            Try again
+          </button>
+        </div>
+      )}
+      
       <form
         className="flex gap-2"
         onSubmit={(e) => {
