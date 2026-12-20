@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Med-Bot",
+  title: "MediQuery",
   description: "Medical research summaries from PubMed",
 };
 

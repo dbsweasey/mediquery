@@ -18,7 +18,7 @@ export function proxy(request: NextRequest) {
 
     return new Response('Password required', {
         status: 401,
-        headers: { 'WWW-Authenticate': 'Basic realm="Med-Bot"'},
+        headers: { 'WWW-Authenticate': 'Basic realm="MediQuery"'},
     });
 }
 

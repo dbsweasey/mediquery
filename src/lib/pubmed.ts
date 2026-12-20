@@ -31,7 +31,7 @@ async function waitForSlot() {
 
 async function ncbiFetch(endpoint: string, params: Record<string, string>) {
     const url = new URL(`${BASE_URL}/${endpoint}`);
-    url.search = new URLSearchParams({ ...params, tool: 'med-bot'}).toString();
+    url.search = new URLSearchParams({ ...params, tool: 'mediquery'}).toString();
 
     const maxAttempts = 3;
     for (let attempt = 1; ; attempt++) {
