@@ -11,10 +11,12 @@
   "dependencies": {
     "@ai-sdk/openai": "^4.0.140",
     "@ai-sdk/react": "^4.0.210",
+    "@tailwindcss/typography": "^0.5.4",
     "ai": "^7.1.13",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

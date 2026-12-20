@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import { ResearchStep } from '@/components/ResearchStep';
+import { Report } from '@/components/Report';
 import type { ResearchUIMessage } from '@/agent/research-agent';
 
 export default function Home() {
@@ -20,12 +21,18 @@ export default function Home() {
 
       <div className="flex flex-col gap-4">
         {messages.map((message) => (
-          <div key={message.id} className="whitespace-pre-wrap">
+          <div key={message.id}>
             <strong>{message.role === 'user' ? 'You' : 'Med-Bot'}: </strong>
             {message.parts.map((part, i) => {
               switch (part.type) {
                 case 'text':
-                  return <span key={i}>{part.text}</span>;
+                  return message.role === 'user' ? (
+                    <span key={i} className="whitespace-pre-wrap">
+                      {part.text}
+                    </span>
+                  ) : (
+                    <Report key={i} text={part.text} />
+                  );
                 case 'tool-searchPubMed':
                 case 'tool-getAbstracts':
                   return <ResearchStep key={part.toolCallId} part={part} />;

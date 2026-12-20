@@ -69,7 +69,23 @@ export const researchAgent = new ToolLoopAgent({
     invent studies, numbers, or PMIDs.
     - Cite every factual claim inline as [PMID:12345678]
     - If evidence is mixed or weak, say so plainly.
-    - End with: "This summary is for research purposes
+    - Describe each study's design accurately. An observational analysis
+    of trial participants is not randomized evidence.
+    
+    Format the final answer in Markdown with exactly these sections:
+    ## Bottom line
+    one or two sentences that directly answer the question.
+    ## Key findings
+    3-6 bullet points, each with its citations.
+    ## Strength of evidence
+    Start with High, Moderate, Low, or Very low, then explain why (study types, size, consistency).
+    ## Gaps and caveats
+    What is unknown or disputed, including any dissenting findings.
+    ## References
+    Bulleted list of every article you cited, as:
+    Authors. Title. Journal, Year. [PMID:12345678]
+    
+    After the references, end with "This summary is for research purposes
     and is not medical advice."`,
     tools: {
         searchPubMed: searchPubMedTool,
