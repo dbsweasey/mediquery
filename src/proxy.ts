@@ -32,5 +32,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: '/((?!_next/static|_next/image|favicon.ico).*)',
+  // Public files: icons (so the sign-in page has a favicon) and /brand/* (logo for email avatars/BIMI).
+  matcher: '/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|brand/).*)',
 };

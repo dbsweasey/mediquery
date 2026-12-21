@@ -2,7 +2,7 @@ import type { ResearchUIMessage } from '@/agent/research-agent';
 
 type ToolPart = Extract<ResearchUIMessage['parts'][number], { type: 'tool-searchPubMed' | 'tool-getAbstracts' }>;
 
-const boxStyle = 'my-2 rounded-lg border border-border bg-background p-2.5 text-sm text-muted';
+const boxStyle = 'my-2 rounded-lg border border-border bg-background p-2.5 text-sm text-muted print:hidden';
 
 export function ResearchStep({ part }: { part: ToolPart }) {
   if (part.state === 'output-error') {

@@ -77,6 +77,48 @@ so finish this checklist **before deploying**.
   - Troubleshooting "Invalid origin": the deployment's runtime logs show
     `Invalid origin: <url>` and the current trusted list. Compare the two.
 
+- [ ] **7c. Email reports (Resend)**. Powers the *Email* button on reports. Until this is
+  done, the button shows "Email isn't set up yet." *Print* needs no setup.
+  1. Create an account at [resend.com](https://resend.com) and create an **API key** with
+     *Sending access* only.
+  2. **Verify a sending domain** (Resend → Domains). Add the DNS records it shows to your domain
+     (e.g. the one MediQuery is hosted on). Until a domain is verified you can only send from
+     `onboarding@resend.dev`, and **only to the email address on your Resend account**. That's
+     fine for testing.
+  3. Add env vars to `.env.local` and to Vercel (Production and Preview):
+     ```bash
+     RESEND_API_KEY="re_..."
+     EMAIL_FROM="MediQuery <reports@yourdomain.com>"   # or "MediQuery <onboarding@resend.dev>" for testing
+     ```
+  4. **Rerun `npm run db:migrate`** (for each database: dev, Preview, Production). It adds the
+     `last_emailed_at` column used for the email cooldown. Without it, emailing fails with a
+     database error.
+
+- [ ] **7d. Sender avatar** (optional: the logo next to the email in the inbox). Inboxes look
+  this up from the **sending address/domain**, not from Resend or the email itself, so it's set up
+  outside the code. You need a verified sending domain (7c step 2). Logo files are already
+  served publicly: `/brand/logo-512.png` (PNG) and `/brand/bimi-logo.svg` (BIMI format).
+  - **Gmail recipients (free, ~10 min).** Create a Google account *for the sending address*:
+    accounts.google.com → Create account → *Use my current email address instead* → enter e.g.
+    `reports@yourdomain.com`. Then set its profile photo to `public/brand/logo-512.png`. Gmail
+    shows that photo for mail from that address. Google sends a verification code to the
+    address, and Resend can't receive mail, so set up forwarding first (e.g. Cloudflare Email
+    Routing or your registrar's email forwarding) to an inbox you can read.
+  - **BIMI (the standard; Yahoo/AOL free, Gmail/Apple need a paid certificate).**
+    1. DMARC must be enforced. Add a TXT record `_dmarc.yourdomain.com` =
+       `v=DMARC1; p=quarantine; rua=mailto:you@yourdomain.com` (Resend's domain setup already
+       covers SPF/DKIM. Start with `p=none` for a week and check reports if other services send
+       as your domain).
+    2. Add a TXT record `default._bimi.yourdomain.com` =
+       `v=BIMI1; l=https://<your production domain>/brand/bimi-logo.svg;`
+    3. Yahoo/AOL may then show the logo (depends on sender reputation). **Gmail and Apple Mail**
+       also require a VMC or CMC certificate (from DigiCert/Entrust, roughly $1k+/year; VMC
+       needs a registered trademark). Once issued, add `a=https://.../cert.pem` to the BIMI
+       record. Probably not worth it until you have real users.
+  - **Logo changes:** the icon artwork is in `src/app/icon.svg` and `public/brand/bimi-logo.svg`.
+    `favicon.ico`, `apple-icon.png` and `public/brand/logo-512.png` are PNG renders of the same
+    design, so regenerate them if the design changes.
+
 - [ ] **8. Smoke test**
   - Signed out: visiting `/` redirects to `/sign-in`, and `POST /api/research` returns 401.
   - Signed in: research works, the navbar shows your name and a *Sign out* button.
@@ -85,6 +127,11 @@ so finish this checklist **before deploying**.
   - Optional isolation check: sign up a second account (temporarily allow sign-ups) and confirm
     it can't see the first account's reports, including by pasting a `/history/<id>` URL.
     You should get a 404.
+  - Print: on a finished report (home page or `/history/<id>`), *Print* shows only that report
+    in light mode, with no navbar, research steps or input box.
+  - Email: *Email* → the dialog shows your registered address → *Send email*. The email
+    arrives with working PubMed links and a "View this report in MediQuery" link. Clicking
+    *Send* again within a minute says "This report was just emailed."
 
 ## How it fits together
 
@@ -103,10 +150,33 @@ so finish this checklist **before deploying**.
 | Saves each finished report | `onEnd` in `src/app/api/research/route.ts` |
 | History list / single report pages | `src/app/history/page.tsx`, `src/app/history/[id]/page.tsx` |
 | Schema migration (auth + `report` table) | `scripts/migrate.mjs` (`npm run db:migrate`) |
+| Print / Email buttons + confirmation dialog | `src/components/ReportActions.tsx` |
+| Email endpoint (`POST /api/reports/<id>/email`) | `src/app/api/reports/[id]/email/route.ts` |
+| Email HTML (markdown → sanitized, inline-styled HTML) | `src/lib/report-email.ts` |
+| Resend API call | `src/lib/email.ts` |
+| Print-only CSS (prints just one report) | `@media print` in `src/app/globals.css` |
+| Favicon / app icons (blue box with +) | `src/app/favicon.ico`, `src/app/icon.svg`, `src/app/apple-icon.png` |
+| Public logo files (email avatar / BIMI); excluded from the auth proxy | `public/brand/` |
 
 The proxy only checks that a session cookie *exists*. It can't tell whether the cookie is valid.
 Anything that matters (spending API credits, reading user data) must call `getSession()` on the
-server, as `/api/research` and the history pages do.
+server, as `/api/research`, the history pages and the email endpoint do.
+
+### Email safety
+
+- The browser sends **only a report ID**. The server loads that report from the database,
+  checks it belongs to the signed-in user, and sends it **only to that user's registered
+  email**. The recipient and content can't be chosen by the client.
+- **One email per report per minute**, enforced in the database. Repeated clicks or scripts can't
+  spam an inbox or burn through your Resend quota.
+- Cross-site requests are rejected (the `Sec-Fetch-Site` check, on top of SameSite auth cookies).
+- Report markdown is model output, so it's treated as untrusted. Raw HTML is dropped, text is
+  escaped, only `http(s)`/`mailto` links are kept, and images are removed (no tracking pixels).
+- Resend errors are logged on the server, never shown to the user.
+- **Known gap:** emails aren't verified at sign-up, so the "registered email" is whatever was
+  typed. With sign-ups disabled (step 6) only people you let in have accounts, but before
+  opening sign-ups to the public, turn on email verification (see *Later ideas*). Otherwise
+  someone could register with another person's address and send reports to it.
 
 ### `report` table
 
@@ -117,6 +187,7 @@ server, as `/api/research` and the history pages do.
 | `question` | text | The user's question for that run |
 | `content` | text | The report as markdown (citations included) |
 | `created_at` | timestamptz | Defaults to now |
+| `last_emailed_at` | timestamptz | Last time it was emailed (1-minute cooldown). Null if never |
 
 Indexed on `(user_id, created_at DESC)` for the history list. To change the schema, add SQL to
 `APP_SCHEMA` in `scripts/migrate.mjs` (use `IF NOT EXISTS` / `ADD COLUMN IF NOT EXISTS` so reruns
@@ -127,8 +198,13 @@ migration tool such as Drizzle.
 
 - **Google/GitHub sign-in:** add `socialProviders` in `src/lib/auth.ts`.
   [Docs](https://www.better-auth.com/docs/authentication/google)
-- **Email verification / password reset:** needs an email provider (e.g. Resend). Set
-  `sendResetPassword` and `emailVerification` in `src/lib/auth.ts`.
+- **Email verification / password reset:** Resend is now wired up (`src/lib/email.ts`), so
+  this mostly means setting `emailVerification` (with `requireEmailVerification: true`) and
+  `sendResetPassword` in `src/lib/auth.ts`, calling `sendEmail`. **Do this before allowing
+  public sign-ups** (see *Email safety*).
+- **Email a copy to someone else:** deliberately not supported. Sending to arbitrary addresses
+  would turn the app into a spam relay. If you want it, require verified accounts and add a
+  per-user daily limit first.
 - **Allowlist instead of a sign-up toggle:** add a `databaseHooks.user.create.before` hook
   that rejects emails not on a list.
 - **History extras:** delete a report, search/pagination once the list gets long, and saving

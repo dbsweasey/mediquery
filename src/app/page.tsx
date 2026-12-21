@@ -5,6 +5,7 @@ import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import { ResearchStep } from '@/components/ResearchStep';
 import { Report } from '@/components/Report';
+import { ReportActions } from '@/components/ReportActions';
 import type { ResearchUIMessage } from '@/agent/research-agent';
 
 const exampleQuestions = [
@@ -49,31 +50,45 @@ export default function Home() {
       )}
 
       <div className="flex flex-col gap-4">
-        {messages.map((message) =>
-          message.role === 'user' ? (
+        {messages.map((message, index) => {
+          if (message.role !== 'user') {
+            const reportText = message.parts.findLast((p) => p.type === 'text')?.text;
+            const isStreaming = isBusy && index === messages.length - 1;
+            const prev = messages[index - 1];
+            const question =
+              prev?.role === 'user' ? prev.parts.map((p) => (p.type === 'text' ? p.text : '')).join(' ').trim() : '';
+            const done = Boolean(reportText) && !isStreaming;
+            return (
+              <div key={message.id} data-print-target className="rounded-2xl border border-border bg-surface p-5">
+                {/* Shown only on paper, since the question bubble isn't printed */}
+                {question && <h1 className="mb-4 hidden text-2xl font-semibold print:block">{question}</h1>}
+                <div className="mb-2 flex min-h-8 items-center justify-between gap-3">
+                  <span className="text-sm font-semibold text-primary print:hidden">MediQuery</span>
+                  {done && <ReportActions reportId={message.metadata?.reportId} question={question} />}
+                </div>
+                {message.parts.map((part, i) => {
+                  switch (part.type) {
+                    case 'text':
+                      return <Report key={i} text={part.text} />;
+                    case 'tool-searchPubMed':
+                    case 'tool-getAbstracts':
+                      return <ResearchStep key={part.toolCallId} part={part} />;
+                    default:
+                      return null;
+                  }
+                })}
+              </div>
+            );
+          }
+          return (
             <div
               key={message.id}
               className="self-end max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 text-primary-foreground"
             >
               {message.parts.map((part, i) => (part.type === 'text' ? <span key={i}>{part.text}</span> : null))}
             </div>
-          ) : (
-            <div key={message.id} className="rounded-2xl border border-border bg-surface p-5">
-              <div className="mb-2 text-sm font-semibold text-primary">MediQuery</div>
-              {message.parts.map((part, i) => {
-                switch (part.type) {
-                  case 'text':
-                    return <Report key={i} text={part.text} />;
-                  case 'tool-searchPubMed':
-                  case 'tool-getAbstracts':
-                    return <ResearchStep key={part.toolCallId} part={part} />;
-                  default:
-                    return null;
-                }
-              })}
-            </div>
-          ),
-        )}
+          );
+        })}
       </div>
 
       {isBusy && <p className="animate-pulse text-sm text-muted">Researching...</p>}

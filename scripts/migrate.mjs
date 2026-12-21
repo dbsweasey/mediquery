@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS report (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS report_user_created_idx ON report (user_id, created_at DESC);
+-- Email cooldown (one email per report per minute).
+ALTER TABLE report ADD COLUMN IF NOT EXISTS last_emailed_at timestamptz;
 `;
 
 try {

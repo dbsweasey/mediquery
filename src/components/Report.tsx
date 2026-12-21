@@ -1,12 +1,5 @@
 import Markdown from 'react-markdown';
-
-function linkCitations(text: string) {
-  return text.replace(/\[(PMID:[^\]]+)\](?!\()/g, (match, inside: string) => {
-    const pmids = inside.match(/\d+/g);
-    if (!pmids) return match;
-    return pmids.map((id) => `[[PMID:${id}]](https://pubmed.ncbi.nlm.nih.gov/${id}/)`).join(' ');
-  });
-}
+import { linkCitations } from '@/lib/citations';
 
 export function Report({ text }: { text: string }) {
   return (
