@@ -1,18 +1,16 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 
 export function UserMenu() {
-  const router = useRouter();
   const { data: session } = authClient.useSession();
 
   if (!session) return null;
 
   async function signOut() {
     await authClient.signOut();
-    router.replace('/sign-in');
-    router.refresh();
+    // Full page load so no cached signed-in pages survive in the client router.
+    window.location.replace('/sign-in');
   }
 
   return (

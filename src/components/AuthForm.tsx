@@ -2,20 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
-
-// Only follow same-site relative paths from ?next=, never another origin.
-function nextPath() {
-  const next = new URLSearchParams(window.location.search).get('next');
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
-}
+import { safeNextPath } from '@/lib/safe-next';
 
 const inputStyle =
   'w-full rounded-lg border border-border bg-background px-3 py-2 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20';
 
 export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const isSignUp = mode === 'sign-up';
@@ -31,14 +24,17 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
     const { error } = isSignUp
       ? await authClient.signUp.email({ email, password, name: String(form.get('name')) })
       : await authClient.signIn.email({ email, password });
-    setPending(false);
-
     if (error) {
+      setPending(false);
       setError(error.message ?? 'Something went wrong. Please try again.');
       return;
     }
-    router.replace(nextPath());
-    router.refresh();
+    // Full page load, not router.replace: the client router may hold a cached
+    // "redirect to /sign-in" for pages prefetched while signed out, which made
+    // the post-sign-in redirect intermittently do nothing. Stays "pending" until
+    // the new page loads.
+    const next = safeNextPath(new URLSearchParams(window.location.search).get('next'));
+    window.location.replace(next);
   }
 
   return (
