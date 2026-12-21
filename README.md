@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MediQuery
 
-## Getting Started
+![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)![NextJS](https://img.shields.io/badge/next%20js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)![Zod](https://img.shields.io/badge/Zod-000000?style=for-the-badge&logo=zod&logoColor=3068B7)![Claude](https://img.shields.io/badge/Claude-D97757?style=for-the-badge&logo=claude&logoColor=white)![PubMed](https://img.shields.io/badge/PubMed-326599?style=for-the-badge&logo=pubmed&logoColor=white)
 
-First, run the development server:
+An AI research agent that answers medical questions based on published literature from PubMed. Compiles hours of research in mere seconds.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+![MediQuery Demo](./docs/demo.gif)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Overview
+MediQuery is designed to provide seamless research summaries about medical research topics. The agent grounds itself in PubMed articles and their abstracts, reads and compiles its findings, analyzes trial strengths and weaknesses, provides citations, and returns an in-depth report.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Medical research is difficult. Finding reliable literature with strong clinical results that align to a mutual conclusion remains challenging. Studies are verbose, and parsing through multiple is time-consuming. MediQuery handles this for you; searching, parsing, and compiling findings from a multitude of articles into one summarized report. 
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+It is currently in its pilot phase where a few select users are exploring its practicality. If you're interested, email me at [davidbsweasey@gmail.com](mailto:davidbsweasey@gmail.com).
 
-## Learn More
+## Features
+- Agentic PubMed search (gpt-5.4-mini, upgrades to come)
+- Equipped with tools enabling PubMed API use
+- Streamed research actions and results
+- Linked citations and an evidence-strength rating
+- Saved history
+- Print and email export of report
+- Accounts and authentication
+- In-app feedback
+- Light and dark themes
 
-To learn more about Next.js, take a look at the following resources:
+## How it works
+Mermaid diagram to come
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tech Stack
+- Next.js 16
+- React 19
+- Vercel AI SDK w/ OpenAI
+- Better Auth
+- PostreSQL on Neon
+- Resend
+- Tailwind
+- Vercel for hosting and deployments
+- GitHub for version control
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Highlights
+- Every DB query is scoped to the signed-in user. No accessing reports from someone else.
+- HTML is sanitized, only safe links are trusted.
+- Vercel previews only trusts its own address. Ease of feature previews without allowing all of *.vercel.app.
+- Secrets removed from logs. Resend API key was leaked because of a failure. I have since ensured no secrets will be revealed.
+- Feedback endpoint has a rate limit (so you cannot spam me), and email endpoint has a cooldown (so you can't spam yourself)
+- Agent results are streamed. You can follow its progress
 
-## Deploy on Vercel
+## Future Features
+- Email verification
+- Database-backend sign-in rate limiting
+- Support for intuitive follow-up questions
+- Personalized suggested prompts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Disclaimer
+This product is for research purposes, only. Claims, findings, and output from this app are not medical advice.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Contact
+Check out more of my stuff at [davidbsweasey.ai](https://davidbsweasey.ai)
