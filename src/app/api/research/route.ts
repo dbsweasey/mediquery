@@ -25,18 +25,21 @@ export async function POST(request: Request) {
 
   const { messages } = (await request.json()) as { messages: IncomingMessage[] };
   const question = textOf(messages.findLast((m) => m.role === 'user'));
+  // Chosen now so the client knows where the report will be saved (used by Email/history links).
+  const reportId = session ? crypto.randomUUID() : undefined;
 
   return createAgentUIStreamResponse({
     agent: researchAgent,
     uiMessages: messages,
     abortSignal: request.signal,
+    messageMetadata: ({ part }) => (part.type === 'start' && reportId ? { reportId } : undefined),
     // Save the finished report to the user's history. Stopped/cancelled runs aren't saved.
     onEnd: async ({ responseMessage, isAborted, isCancelled }) => {
-      if (!session || isAborted || isCancelled) return;
+      if (!session || !reportId || isAborted || isCancelled) return;
       const report = textOf(responseMessage as IncomingMessage);
       if (!question || !report) return;
       try {
-        await saveReport(session.user.id, question, report);
+        await saveReport(reportId, session.user.id, question, report);
       } catch (error) {
         console.error('Failed to save report to history', error);
       }

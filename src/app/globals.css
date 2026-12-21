@@ -2,8 +2,15 @@
 @plugin "@tailwindcss/typography";
 
 /* Dark mode is driven by the data-theme attribute on <html> (set by the inline
-   script in layout.tsx and the ThemeToggle), not by prefers-color-scheme. */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+   script in layout.tsx and the ThemeToggle), not by prefers-color-scheme.
+   Screen only: printing always uses the light theme, without touching the live page. */
+@custom-variant dark {
+  @media not print {
+    &:where([data-theme="dark"], [data-theme="dark"] *) {
+      @slot;
+    }
+  }
+}
 
 :root {
   color-scheme: light;
@@ -18,17 +25,19 @@
   --accent: #e6effc;
 }
 
-[data-theme="dark"] {
-  color-scheme: dark;
-  --background: #0a1324;
-  --foreground: #e4ecf8;
-  --surface: #111d33;
-  --border: #213354;
-  --muted: #8b9cb8;
-  --primary: #4b8ef5;
-  --primary-hover: #6aa3f7;
-  --primary-foreground: #06101f;
-  --accent: #15284a;
+@media not print {
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --background: #0a1324;
+    --foreground: #e4ecf8;
+    --surface: #111d33;
+    --border: #213354;
+    --muted: #8b9cb8;
+    --primary: #4b8ef5;
+    --primary-hover: #6aa3f7;
+    --primary-foreground: #06101f;
+    --accent: #15284a;
+  }
 }
 
 @theme inline {
@@ -43,6 +52,27 @@
   --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+/* Printing a single report (see ReportActions): while html[data-printing] is set,
+   hide everything except the report marked [data-print-active] and its ancestors. */
+@media print {
+  html[data-printing] body *:not([data-print-active], [data-print-active] *, :has([data-print-active])) {
+    display: none !important;
+  }
+  html[data-printing] [data-print-active] {
+    border: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+  html[data-printing] main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  html[data-printing] a {
+    color: inherit !important;
+  }
 }
 
 body {

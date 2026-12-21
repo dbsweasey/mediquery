@@ -100,5 +100,8 @@ export const researchAgent = new ToolLoopAgent({
     },
 });
 
-export type ResearchUIMessage = InferAgentUIMessage<typeof researchAgent>;
+/** Sent with each assistant message; reportId is where the finished report is saved. */
+export type ResearchMetadata = { reportId?: string };
+
+export type ResearchUIMessage = InferAgentUIMessage<typeof researchAgent, ResearchMetadata>;
 
