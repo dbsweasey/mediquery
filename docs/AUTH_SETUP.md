@@ -149,7 +149,7 @@ so finish this checklist **before deploying**.
 | Report queries (always scoped to the signed-in user) | `src/lib/reports.ts` |
 | Saves each finished report | `onEnd` in `src/app/api/research/route.ts` |
 | History list / single report pages | `src/app/history/page.tsx`, `src/app/history/[id]/page.tsx` |
-| Schema migration (auth + `report` table) | `scripts/migrate.mjs` (`npm run db:migrate`) |
+| Schema migration (auth + `report` and `feedback` tables) | `scripts/migrate.mjs` (`npm run db:migrate`) |
 | Print / Email buttons + confirmation dialog | `src/components/ReportActions.tsx` |
 | Email endpoint (`POST /api/reports/<id>/email`) | `src/app/api/reports/[id]/email/route.ts` |
 | Email HTML (markdown → sanitized, inline-styled HTML) | `src/lib/report-email.ts` |
@@ -193,6 +193,29 @@ Indexed on `(user_id, created_at DESC)` for the history list. To change the sche
 `APP_SCHEMA` in `scripts/migrate.mjs` (use `IF NOT EXISTS` / `ADD COLUMN IF NOT EXISTS` so reruns
 stay safe) and rerun `npm run db:migrate`. If the schema grows much, consider switching to a
 migration tool such as Drizzle.
+
+### Feedback
+
+Signed-in users get a **Feedback** button in the navbar (bug / idea / other + a message). Each
+submission is saved to the `feedback` table along with the page it was sent from. If email is set
+up (`RESEND_API_KEY` + `EMAIL_FROM`), it's also emailed to `FEEDBACK_EMAIL`, which defaults to the
+sign-up contact address in `src/lib/signup.ts`. The email is sent after the response, best effort:
+if it fails, the feedback is still in the database. Limit: 20 submissions per user per hour,
+5,000 characters each.
+
+To read everything (e.g. in the Neon SQL editor):
+
+```sql
+SELECT f.created_at, u.email, f.kind, f.page, f.message
+FROM feedback f JOIN "user" u ON u.id = f.user_id
+ORDER BY f.created_at DESC;
+```
+
+| Piece | File |
+|---|---|
+| Button + dialog | `src/components/FeedbackButton.tsx` |
+| Endpoint (`POST /api/feedback`) | `src/app/api/feedback/route.ts` |
+| Queries, rate limit, notification email | `src/lib/feedback.ts` |
 
 ## Later ideas
 

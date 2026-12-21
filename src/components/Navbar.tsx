@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { FeedbackButton } from './FeedbackButton';
 import { NavLinkList, NavLinks } from './NavLinks';
 import { ThemeToggle } from './ThemeToggle';
 import { UserMenu } from './UserMenu';
@@ -27,6 +28,7 @@ export function Navbar() {
           <NavLinks links={links} />
         </Suspense>
         <div className="ml-auto flex items-center gap-2">
+          <FeedbackButton />
           <UserMenu />
           <ThemeToggle />
         </div>

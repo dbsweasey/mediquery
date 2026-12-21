@@ -1,5 +1,5 @@
 // Creates/updates the database schema: Better Auth's tables (user, session,
-// account, verification) plus the app's own tables (report).
+// account, verification) plus the app's own tables (report, feedback).
 // Usage: npm run db:migrate   (reads DATABASE_URL from .env.local). Safe to rerun.
 //
 // Keep the auth config's schema-affecting options in sync with src/lib/auth.ts.
@@ -28,6 +28,18 @@ CREATE TABLE IF NOT EXISTS report (
 CREATE INDEX IF NOT EXISTS report_user_created_idx ON report (user_id, created_at DESC);
 -- Email cooldown (one email per report per minute).
 ALTER TABLE report ADD COLUMN IF NOT EXISTS last_emailed_at timestamptz;
+-- In-app feedback (bug reports, feature requests, general comments).
+CREATE TABLE IF NOT EXISTS feedback (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    text NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
+  kind       text NOT NULL CHECK (kind IN ('bug', 'idea', 'other')),
+  message    text NOT NULL,
+  page       text,
+  user_agent text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS feedback_created_idx ON feedback (created_at DESC);
+CREATE INDEX IF NOT EXISTS feedback_user_created_idx ON feedback (user_id, created_at DESC);
 `;
 
 try {
@@ -45,7 +57,7 @@ try {
   }
 
   await pool.query(APP_SCHEMA);
-  console.log('App schema (report) is up to date.');
+  console.log('App schema (report, feedback) is up to date.');
   console.log('Done.');
 } finally {
   await pool.end();
