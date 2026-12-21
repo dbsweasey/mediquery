@@ -2,6 +2,7 @@ import { betterAuth } from 'better-auth';
 import { nextCookies } from 'better-auth/next-js';
 import { pool } from './db';
 import { resolveAuthUrls } from './auth-urls';
+import { signUpDisabled } from './signup';
 
 /**
  * Auth is only enforced once DATABASE_URL is set. In development without it,
@@ -20,9 +21,7 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 10,
-    // Set DISABLE_SIGNUP=true once your own account exists, so strangers
-    // can't create accounts and spend your API credits.
-    disableSignUp: process.env.DISABLE_SIGNUP === 'true',
+    disableSignUp: signUpDisabled(),
   },
   // nextCookies must be last: lets server actions/route handlers set auth cookies.
   plugins: [nextCookies()],
