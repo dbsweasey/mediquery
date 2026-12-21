@@ -2,6 +2,7 @@ import { createAgentUIStreamResponse } from 'ai';
 import { researchAgent } from '@/agent/research-agent';
 import { authConfigured, getSession } from '@/lib/auth';
 import { saveReport } from '@/lib/reports';
+import { logError } from '@/lib/log';
 
 export const maxDuration = 300;
 
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
       try {
         await saveReport(reportId, session.user.id, question, report);
       } catch (error) {
-        console.error('Failed to save report to history', error);
+        logError('Failed to save report to history', error);
       }
     },
   });

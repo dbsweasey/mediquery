@@ -2,6 +2,7 @@ import { after } from 'next/server';
 import { authConfigured, getSession } from '@/lib/auth';
 import { resolveAuthUrls } from '@/lib/auth-urls';
 import { emailConfigured, sendEmail } from '@/lib/email';
+import { logError } from '@/lib/log';
 import {
   FEEDBACK_HOURLY_LIMIT,
   FEEDBACK_KINDS,
@@ -72,7 +73,7 @@ export async function POST(request: Request) {
           }),
         });
       } catch (error) {
-        console.error('Failed to email feedback (it is still saved in the database)', error);
+        logError('Failed to email feedback (it is still saved in the database)', error);
       }
     });
   }
