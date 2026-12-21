@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getSessionCookie } from 'better-auth/cookies';
 import { getSession } from '@/lib/auth';
 import { safeNextPath } from '@/lib/safe-next';
+import { logError } from '@/lib/log';
 
 const AUTH_PAGES = ['/sign-in', '/sign-up'];
 
@@ -49,7 +50,7 @@ async function isSignedIn(request: NextRequest) {
     return Boolean(await getSession(request.headers));
   } catch (error) {
     // DB unreachable etc.: fail open to the sign-in page rather than erroring.
-    console.error('Session check failed in proxy', error);
+    logError('Session check failed in proxy', error);
     return false;
   }
 }

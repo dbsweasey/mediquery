@@ -11,7 +11,7 @@ export { FEEDBACK_KINDS, FEEDBACK_LABELS, FEEDBACK_MAX_LENGTH, type FeedbackKind
 /** Per user, per rolling hour. Generous for real use, stops runaway scripts. */
 export const FEEDBACK_HOURLY_LIMIT = 20;
 
-export const feedbackRecipient = () => process.env.FEEDBACK_EMAIL || SIGNUP_CONTACT_EMAIL;
+export const feedbackRecipient = () => process.env.FEEDBACK_EMAIL?.trim() || SIGNUP_CONTACT_EMAIL;
 
 export async function countRecentFeedback(userId: string) {
   const { rows } = await pool.query<{ n: number }>(

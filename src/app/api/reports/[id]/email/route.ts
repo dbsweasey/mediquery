@@ -3,6 +3,7 @@ import { resolveAuthUrls } from '@/lib/auth-urls';
 import { emailConfigured, sendEmail } from '@/lib/email';
 import { buildReportEmail } from '@/lib/report-email';
 import { claimEmailSlot, getReport, releaseEmailSlot } from '@/lib/reports';
+import { logError } from '@/lib/log';
 
 /**
  * Emails one of the signed-in user's saved reports to their own registered address.
@@ -51,7 +52,7 @@ export async function POST(request: Request, ctx: RouteContext<'/api/reports/[id
   try {
     await sendEmail({ to: session.user.email, ...email });
   } catch (error) {
-    console.error('Failed to send report email', error);
+    logError('Failed to send report email', error);
     await releaseEmailSlot(userId, id).catch(() => {});
     return Response.json({ error: 'The email could not be sent. Please try again.' }, { status: 502 });
   }
