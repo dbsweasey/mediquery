@@ -10,7 +10,7 @@ function linkCitations(text: string) {
 
 export function Report({ text }: { text: string }) {
   return (
-    <div className="prose prose-zinc max-w-none dark:prose-invert">
+    <div className="prose prose-slate max-w-none dark:prose-invert prose-a:text-primary prose-a:no-underline hover:prose-a:underline">
       <Markdown
         components={{
           a: ({ href, children }) => (

@@ -2,7 +2,7 @@ import type { ResearchUIMessage } from '@/agent/research-agent';
 
 type ToolPart = Extract<ResearchUIMessage['parts'][number], { type: 'tool-searchPubMed' | 'tool-getAbstracts' }>;
 
-const boxStyle = 'my-2 rounded border border-zinc-200 p-2 text-sm dark:border-zinc-800';
+const boxStyle = 'my-2 rounded-lg border border-border bg-background p-2.5 text-sm text-muted';
 
 export function ResearchStep({ part }: { part: ToolPart }) {
   if (part.state === 'output-error') {
@@ -21,7 +21,7 @@ export function ResearchStep({ part }: { part: ToolPart }) {
         <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
           {part.output.articles.map((article) => (
             <li key={article.pmid}>
-              <a href={article.url} target="_blank" rel="noreferrer" className="underline">
+              <a href={article.url} target="_blank" rel="noreferrer" className="text-primary hover:underline">
                 {article.title}
               </a>{' '}
               ({article.journal}, {article.year})
