@@ -25,7 +25,24 @@ It is currently in its pilot phase where a few select users are exploring its pr
 - Light and dark themes
 
 ## How it works
-Mermaid diagram to come
+```mermaid
+flowchart TD
+    Q(["User asks a medical question"]) --> API["API route<br/>verifies the session"]
+    API --> Agent
+
+    subgraph Loop["Agent loop (up to 20 steps)"]
+        Agent{{"Research agent<br/>gpt-5.4-mini via Vercel AI SDK"}}
+        Agent -- "searchPubMed" --> Search["PubMed E-utilities<br/>esearch + esummary"]
+        Search -- "titles, journals, study types" --> Agent
+        Agent -- "getAbstracts" --> Fetch["PubMed E-utilities<br/>efetch"]
+        Fetch -- "full abstracts" --> Agent
+    end
+
+    Agent -- "streams the final answer" --> Report["Markdown report<br/>every claim cited by PMID"]
+    Report --> UI["Rendered live in the browser<br/>citations link to PubMed"]
+    Report -- "saved when the stream ends" --> DB[("Postgres<br/>user's report history")]
+    DB --> Export["Print or email<br/>via Resend"]
+```
 
 ## Tech Stack
 - Next.js 16
