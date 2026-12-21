@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { nextCookies } from 'better-auth/next-js';
 import { pool } from './db';
+import { resolveAuthUrls } from './auth-urls';
 
 /**
  * Auth is only enforced once DATABASE_URL is set. In development without it,
@@ -9,7 +10,12 @@ import { pool } from './db';
  */
 export const authConfigured = Boolean(process.env.DATABASE_URL);
 
+// baseURL + exact origins of this deployment (fixes "Invalid origin" on Vercel previews).
+const { baseURL, trustedOrigins } = resolveAuthUrls();
+
 export const auth = betterAuth({
+  baseURL,
+  trustedOrigins,
   database: pool,
   emailAndPassword: {
     enabled: true,

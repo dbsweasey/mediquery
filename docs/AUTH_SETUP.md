@@ -54,11 +54,28 @@ so finish this checklist **before deploying**.
   - `DATABASE_URL`: the production Neon connection string. If you use the Vercel ↔ Neon
     integration, it sets this for you; check that the name matches `DATABASE_URL`.
   - `BETTER_AUTH_SECRET`: generate a **different** secret from dev.
-  - `BETTER_AUTH_URL`: your production URL, e.g. `https://mediquery.example.com`.
+  - `BETTER_AUTH_URL`: **Production only.** Your production URL, e.g.
+    `https://mediquery.example.com`. If you skip it, the app falls back to Vercel's production
+    domain, but setting it explicitly is clearer.
   - `DISABLE_SIGNUP=true` (after creating your account there).
   - Delete `APP_PASSWORD`.
   - If prod uses a different Neon branch/DB than dev, run the migration against it once:
     put the prod URL in `DATABASE_URL` temporarily and run `npm run db:migrate`.
+
+- [ ] **7b. Preview env vars** (same screen, *Preview* environment)
+  - `DATABASE_URL`: ideally a **separate Neon branch**, so test sign-ups and reports don't land
+    in production data. Run `npm run db:migrate` against it once.
+  - `BETTER_AUTH_SECRET`: its own secret.
+  - **Don't set `BETTER_AUTH_URL` for Preview** (delete it if it's there). Previews are served
+    from a per-deployment URL *and* a per-branch URL (`<project>-git-<branch>-<team>.vercel.app`).
+    The app reads both from Vercel's built-in env vars (`VERCEL_URL`, `VERCEL_BRANCH_URL`) and
+    trusts exactly those two. A fixed `BETTER_AUTH_URL` that doesn't match the URL you're on
+    causes **"Invalid origin"** on sign-in. If you do set it, it's trusted *in addition* to them.
+  - Requires Vercel's *Automatically expose System Environment Variables* setting, which is on by
+    default (Project → Settings → Environment Variables).
+  - Env var changes only apply to **new deployments**, so redeploy after editing.
+  - Troubleshooting "Invalid origin": the deployment's runtime logs show
+    `Invalid origin: <url>` and the current trusted list. Compare the two.
 
 - [ ] **8. Smoke test**
   - Signed out: visiting `/` redirects to `/sign-in`, and `POST /api/research` returns 401.
@@ -74,6 +91,7 @@ so finish this checklist **before deploying**.
 | Piece | File |
 |---|---|
 | Server config (DB, email/password, sign-up toggle) | `src/lib/auth.ts` |
+| Base URL + trusted origins (local / Vercel preview / production) | `src/lib/auth-urls.ts` |
 | Browser client (`signIn`, `signUp`, `useSession`) | `src/lib/auth-client.ts` |
 | Auth API endpoints (`/api/auth/*`) | `src/app/api/auth/[...all]/route.ts` |
 | Redirects signed-out visitors (cookie check only, no DB call) | `src/proxy.ts` |
